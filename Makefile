@@ -3,10 +3,22 @@ GO ?= go
 JOBS ?= 4
 INSTALL_DIR ?= /data/scripts
 
-# make: chess-<os> for this machine; make all: the binaries of all three systems
+# The binary for this machine: chess-<os> when this CPU is the one it is built for (amd64,
+# macOS arm64), else (e.g. riscv64, arm64 Linux) a native "chess".
+BINARY = os=$$(uname -s | tr '[:upper:]' '[:lower:]'); [ "$$os" != darwin ] || os=macos; \
+	case "$$os:$$(uname -m)" in \
+		freebsd:amd64|linux:x86_64|macos:arm64) binary="chess-$$os" ;; \
+		*) binary=chess ;; \
+	esac;
+
+# make: the binary for this machine; make all: the binaries of all three systems
 release:
-	@os=$$(uname -s | tr '[:upper:]' '[:lower:]'); [ "$$os" != darwin ] || os=macos; \
-	$(MAKE) "chess-$$os"
+	@$(BINARY) \
+	if [ "$$binary" = chess ]; then \
+		set -x; CGO_ENABLED=0 $(GO) build -p $(JOBS) -o chess chess.go; \
+	else \
+		$(MAKE) "$$binary"; \
+	fi
 
 all: chess-freebsd chess-linux chess-macos
 
@@ -27,8 +39,8 @@ android:
 static: release
 
 install: release
-	@os=$$(uname -s | tr '[:upper:]' '[:lower:]'); [ "$$os" != darwin ] || os=macos; \
-	mkdir -p "$(INSTALL_DIR)" && install -m 755 "chess-$$os" "$(INSTALL_DIR)/chess"
+	@$(BINARY) \
+	mkdir -p "$(INSTALL_DIR)" && install -m 755 "$$binary" "$(INSTALL_DIR)/chess"
 
 # the X11 tests run on a private Xvfb and are skipped without one
 test:

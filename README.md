@@ -10,10 +10,10 @@ head-to-head numbers.
     go build -o chess chess.go
 
 (Any Go ≥ 1.21; no dependencies.) `make` builds `chess-<os>` for the machine
-it runs on and `make all` cross-compiles the three binaries kept in the
-repository: `chess-freebsd`, `chess-linux` (both amd64) and `chess-macos`
-(arm64). `make test` runs the tests, `make install` copies the binary to
-`$(INSTALL_DIR)/chess`.
+it runs on (a native `chess` on other CPUs, e.g. riscv64) and `make all`
+cross-compiles the three binaries kept in the repository: `chess-freebsd`,
+`chess-linux` (both amd64) and `chess-macos` (arm64). `make test` runs the
+tests, `make install` copies the binary to `$(INSTALL_DIR)/chess`.
 
 When a Mac runs `chess-macos` from an sshfs mount of this directory and the
 file is then replaced on the remote side (a rebuild, `git pull`), macOS kills
